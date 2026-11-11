@@ -163,6 +163,8 @@
   <div class="card mt">
     <h2>Nueva solicitud</h2>
     <form id="form-ticket">
+      <label>Marca <span style="font-weight:400">(nombre de la marca · solo mayúsculas)</span></label>
+      <input type="text" id="t-brand" required maxlength="80" placeholder="NOMBRE DE LA MARCA" style="text-transform:uppercase;letter-spacing:.02em" />
       <label>Asunto</label>
       <input type="text" id="t-subject" required maxlength="120" placeholder="Ej: Ajustar campaña de Google Ads" />
       <div class="row">
@@ -323,6 +325,7 @@
           <span class="badge st-${t.status}">${ST_LABEL[t.status]}</span>
         </div>
         <div class="meta">
+          ${t.brand?`<span style="color:#fff;font-weight:700;letter-spacing:.02em">${esc(t.brand)}</span>`:''}
           <span class="pr-${t.priority}">● ${PR_LABEL[t.priority]}</span>
           <span>${esc(cat(t.category))}</span>
           <span>${fmtDate(t.created_at)}</span>
@@ -336,6 +339,9 @@
   document.querySelectorAll("[data-back]").forEach(b=>b.addEventListener("click",()=>{ loadTickets(); show("view-list"); }));
 
   // ======== NUEVO TICKET ========
+  // Forzar MAYÚSCULAS en el campo Marca mientras se escribe
+  $("#t-brand").addEventListener("input", e=>{ const p=e.target.selectionStart; e.target.value = e.target.value.toUpperCase(); e.target.setSelectionRange(p,p); });
+
   $("#t-files").addEventListener("change", e=>{
     const files=[...e.target.files];
     $("#t-files-list").innerHTML = files.map(f=>`<div>📎 ${esc(f.name)} · ${(f.size/1048576).toFixed(1)} MB</div>`).join("");
@@ -347,6 +353,7 @@
     try{
       const {data:tk,error} = await sb.from("tickets").insert({
         user_id: currentUser.id,
+        brand: $("#t-brand").value.trim().toUpperCase(),
         subject: $("#t-subject").value.trim(),
         description: $("#t-desc").value.trim(),
         category: $("#t-category").value,
@@ -378,7 +385,7 @@
     if(error){ toast(error.message,true); return; }
     activeTicket=t;
     $("#d-subject").textContent = `#${t.id} · ${t.subject}`;
-    $("#d-meta").textContent = `${cat(t.category)} · Prioridad ${PR_LABEL[t.priority]} · ${fmtDate(t.created_at)}`;
+    $("#d-meta").textContent = `${t.brand?t.brand+' · ':''}${cat(t.category)} · Prioridad ${PR_LABEL[t.priority]} · ${fmtDate(t.created_at)}`;
     $("#d-status").className = "badge st-"+t.status;
     $("#d-status").textContent = ST_LABEL[t.status];
     $("#d-desc").textContent = t.description;

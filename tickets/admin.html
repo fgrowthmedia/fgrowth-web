@@ -274,6 +274,7 @@
       const q=searchTerm.toLowerCase();
       rows=rows.filter(t=>{const p=profilesMap[t.user_id]||{};
         return (t.subject||"").toLowerCase().includes(q)||String(t.id)===q.replace("#","")||
+          (t.brand||"").toLowerCase().includes(q)||
           (p.email||"").toLowerCase().includes(q)||(p.full_name||"").toLowerCase().includes(q)||(p.company||"").toLowerCase().includes(q);});
     }
     if(!rows.length){ list.innerHTML='<div class="empty">Sin tickets que coincidan.</div>'; return; }
@@ -286,6 +287,7 @@
           <span class="badge st-${t.status}">${ST_LABEL[t.status]}</span>
         </div>
         <div class="meta">
+          ${t.brand?`<span style="color:var(--coral);font-weight:700;letter-spacing:.02em">${esc(t.brand)}</span>`:''}
           <span class="who-mini">${esc(who)}${comp}</span>
           <span class="pr-${t.priority}">● ${PR_LABEL[t.priority]}</span>
           <span>${esc(cat(t.category))}</span>
@@ -311,7 +313,7 @@
     const p=profilesMap[t.user_id]||{};
     const who=p.full_name||p.email||"Cliente";
     $("#d-subject").textContent=`#${t.id} · ${t.subject}`;
-    $("#d-meta").textContent=`${who}${p.company?" · "+p.company:""}${p.email?" · "+p.email:""}  ·  ${cat(t.category)} · ${PR_LABEL[t.priority]} · ${fmtDate(t.created_at)}`;
+    $("#d-meta").textContent=`${t.brand?"Marca: "+t.brand+"  ·  ":""}${who}${p.company?" · "+p.company:""}${p.email?" · "+p.email:""}  ·  ${cat(t.category)} · ${PR_LABEL[t.priority]} · ${fmtDate(t.created_at)}`;
     $("#d-status").className="badge st-"+t.status; $("#d-status").textContent=ST_LABEL[t.status];
     $("#d-status-select").value=t.status;
     $("#d-desc").textContent=t.description;
