@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="robots" content="noindex" />
+<title>Admin · Tickets fgrowth</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;900&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --black:#0A0A0A; --dark:#141414; --card:#1A1A1A; --line:rgba(255,255,255,.08);
+    --coral:#F04E4E; --white:#fff; --gray:#8a8a8a; --muted:rgba(255,255,255,.6);
+  }
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Inter',system-ui,sans-serif;background:var(--black);color:var(--white);
+    -webkit-font-smoothing:antialiased;min-height:100vh}
+  .wrap{max-width:1040px;margin:0 auto;padding:0 20px}
+  .topbar{display:flex;align-items:center;justify-content:space-between;height:68px;
+    border-bottom:1px solid var(--line);position:sticky;top:0;background:rgba(10,10,10,.85);
+    backdrop-filter:blur(14px);z-index:20}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:.02em}
+  .brand svg{width:26px;height:26px;fill:var(--coral)}
+  .brand small{color:var(--muted);font-weight:600;letter-spacing:.14em;text-transform:uppercase;font-size:11px;
+    background:rgba(240,78,78,.14);color:var(--coral);padding:3px 8px;border-radius:6px}
+  .who{display:flex;align-items:center;gap:14px;font-size:13px;color:var(--muted)}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;border:none;
+    border-radius:10px;font:inherit;font-weight:600;font-size:14px;padding:11px 18px;
+    transition:transform .12s,opacity .2s,background .2s;white-space:nowrap}
+  .btn:active{transform:scale(.98)}
+  .btn-primary{background:var(--coral);color:#fff}.btn-primary:hover{opacity:.9}
+  .btn-ghost{background:transparent;color:var(--muted);border:1px solid var(--line)}
+  .btn-ghost:hover{color:#fff;border-color:rgba(255,255,255,.25)}
+  .btn-sm{padding:8px 13px;font-size:13px;border-radius:8px}
+  .btn[disabled]{opacity:.5;cursor:not-allowed}
+  .mt{margin-top:28px}.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+  .spread{display:flex;justify-content:space-between;align-items:center}
+  h1{font-size:26px;font-weight:800;letter-spacing:-.02em}
+  h2{font-size:19px;font-weight:700;letter-spacing:-.01em}
+  .sub{color:var(--muted);font-size:14px;margin-top:4px}
+  label{display:block;font-size:13px;font-weight:600;color:var(--muted);margin:16px 0 7px}
+  input,textarea,select{width:100%;background:#111;border:1px solid var(--line);border-radius:10px;
+    color:#fff;font:inherit;font-size:14.5px;padding:12px 14px;outline:none;transition:border .2s}
+  input:focus,textarea:focus,select:focus{border-color:var(--coral)}
+  textarea{resize:vertical;min-height:110px}
+  select{appearance:none;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='14' height='14' fill='%238a8a8a' viewBox='0 0 24 24'><path d='M7 10l5 5 5-5z'/></svg>");
+    background-repeat:no-repeat;background-position:right 14px center;padding-right:38px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:24px}
+  .ticket{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 20px;
+    cursor:pointer;transition:border .2s,transform .12s;margin-top:12px}
+  .ticket:hover{border-color:rgba(255,255,255,.22);transform:translateY(-1px)}
+  .ticket h3{font-size:15px;font-weight:600;margin-bottom:6px}
+  .ticket .meta{display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:12.5px;color:var(--gray)}
+  .ticket .who-mini{color:var(--muted);font-weight:600}
+  .badge{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:700;
+    padding:4px 10px;border-radius:999px;text-transform:uppercase;letter-spacing:.04em}
+  .badge::before{content:'';width:6px;height:6px;border-radius:50%;background:currentColor}
+  .st-abierto{color:#f0a94e;background:rgba(240,169,78,.12)}
+  .st-en_proceso{color:#4e9cf0;background:rgba(78,156,240,.12)}
+  .st-resuelto{color:#4ed07a;background:rgba(78,208,122,.12)}
+  .st-cerrado{color:#8a8a8a;background:rgba(138,138,138,.12)}
+  .pr-urgente{color:var(--coral)}.pr-alta{color:#f0a94e}.pr-media{color:var(--muted)}.pr-baja{color:var(--gray)}
+  .auth-wrap{min-height:calc(100vh - 68px);display:flex;align-items:center;justify-content:center;padding:30px 20px}
+  .auth-card{width:100%;max-width:420px}
+  .msg{border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-top:12px;background:#111}
+  .msg.staff{border-color:rgba(240,78,78,.35);background:rgba(240,78,78,.05)}
+  .msg .mhead{display:flex;justify-content:space-between;font-size:12px;color:var(--gray);margin-bottom:6px}
+  .msg .mname{font-weight:700;color:#fff}.msg.staff .mname{color:var(--coral)}
+  .msg p{font-size:14px;line-height:1.55;white-space:pre-wrap}
+  .attach{display:inline-flex;align-items:center;gap:7px;font-size:13px;color:#4e9cf0;text-decoration:none;
+    border:1px solid var(--line);border-radius:8px;padding:7px 11px;margin:6px 6px 0 0}
+  .attach:hover{border-color:#4e9cf0}
+  .empty{text-align:center;color:var(--gray);padding:48px 20px}
+  .hidden{display:none!important}
+  .filters{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
+  .chip{padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:#111;color:var(--muted);
+    font-size:13px;font-weight:600;cursor:pointer;transition:all .2s}
+  .chip.active{background:var(--coral);color:#fff;border-color:var(--coral)}
+  .search{flex:1;min-width:200px}
+  .stat-row{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:22px}
+  .stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+  .stat .n{font-size:26px;font-weight:800;letter-spacing:-.02em}
+  .stat .l{font-size:12px;color:var(--gray);text-transform:uppercase;letter-spacing:.06em;margin-top:2px}
+  #toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(20px);opacity:0;
+    background:#1f1f1f;border:1px solid var(--line);border-radius:12px;padding:13px 20px;font-size:14px;
+    z-index:100;transition:all .25s;max-width:90vw;box-shadow:0 10px 40px rgba(0,0,0,.5)}
+  #toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  #toast.err{border-color:var(--coral);color:#ffd4d4}
+  .spin{width:16px;height:16px;border:2px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;
+    display:inline-block;animation:sp .7s linear infinite}
+  @keyframes sp{to{transform:rotate(360deg)}}
+  @media(max-width:640px){.stat-row{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="wrap spread" style="width:100%;max-width:1040px">
+    <div class="brand">
+      <svg viewBox="0 0 100 100"><path d="M 5 5 H 95 V 23 H 23 V 35 H 95 V 53 H 23 V 95 H 5 Z"/><path d="M 35 77 H 77 V 65 H 95 V 95 H 35 Z"/></svg>
+      <span>fgrowth <small>Admin</small></span>
+    </div>
+    <div id="who" class="who hidden">
+      <span id="who-email"></span>
+      <button class="btn btn-ghost btn-sm" id="btn-logout">Salir</button>
+    </div>
+  </div>
+</div>
+
+<!-- AUTH -->
+<section id="view-auth" class="auth-wrap hidden">
+  <div class="auth-card">
+    <div style="text-align:center;margin-bottom:24px">
+      <h1>Panel de Administración</h1>
+      <p class="sub">Acceso exclusivo del equipo fgrowth.</p>
+    </div>
+    <div class="card">
+      <form id="form-login">
+        <label style="margin-top:0">Correo</label>
+        <input type="email" id="li-email" autocomplete="email" required placeholder="felipe@fgrowthmedia.com" />
+        <label>Contraseña</label>
+        <input type="password" id="li-pass" autocomplete="current-password" required placeholder="••••••••" />
+        <button class="btn btn-primary mt" style="width:100%" type="submit">Entrar</button>
+      </form>
+    </div>
+  </div>
+</section>
+
+<!-- NO ADMIN -->
+<section id="view-denied" class="auth-wrap hidden">
+  <div class="auth-card card" style="text-align:center">
+    <h2>Acceso restringido</h2>
+    <p class="sub" style="margin:10px 0 20px">Esta cuenta no tiene permisos de administrador.</p>
+    <button class="btn btn-ghost" id="btn-logout2">Cerrar sesión</button>
+  </div>
+</section>
+
+<!-- LISTA -->
+<section id="view-list" class="wrap mt hidden" style="padding-bottom:60px">
+  <div class="spread">
+    <div><h1>Tickets</h1><p class="sub">Todas las solicitudes de tus clientes.</p></div>
+    <button class="btn btn-ghost btn-sm" id="btn-refresh">↻ Actualizar</button>
+  </div>
+
+  <div class="stat-row" id="stats"></div>
+
+  <div class="filters">
+    <input class="search" id="search" placeholder="Buscar por asunto, cliente o #id…" />
+  </div>
+  <div class="filters" id="status-filters">
+    <div class="chip active" data-f="todos">Todos</div>
+    <div class="chip" data-f="abierto">Abiertos</div>
+    <div class="chip" data-f="en_proceso">En proceso</div>
+    <div class="chip" data-f="resuelto">Resueltos</div>
+    <div class="chip" data-f="cerrado">Cerrados</div>
+  </div>
+
+  <div id="ticket-list" class="mt"></div>
+</section>
+
+<!-- DETALLE -->
+<section id="view-detail" class="wrap mt hidden" style="padding-bottom:60px">
+  <button class="btn btn-ghost btn-sm" data-back>← Volver</button>
+  <div class="card mt">
+    <div class="spread" style="align-items:flex-start">
+      <div><h2 id="d-subject"></h2><p class="sub" id="d-meta"></p></div>
+      <span id="d-status" class="badge"></span>
+    </div>
+    <div class="row mt" style="gap:16px">
+      <div style="min-width:220px">
+        <label style="margin:0 0 7px">Cambiar estado</label>
+        <select id="d-status-select">
+          <option value="abierto">Abierto</option>
+          <option value="en_proceso">En proceso</option>
+          <option value="resuelto">Resuelto</option>
+          <option value="cerrado">Cerrado</option>
+        </select>
+      </div>
+    </div>
+    <p id="d-desc" style="margin-top:18px;font-size:14.5px;line-height:1.6;color:var(--muted);white-space:pre-wrap"></p>
+    <div id="d-attach" style="margin-top:12px"></div>
+  </div>
+
+  <h2 style="margin-top:28px">Conversación</h2>
+  <div id="d-messages"></div>
+
+  <div class="card mt">
+    <form id="form-reply">
+      <label style="margin-top:0">Responder al cliente</label>
+      <textarea id="r-body" required placeholder="Escribe tu respuesta…"></textarea>
+      <button class="btn btn-primary mt" type="submit">Enviar respuesta</button>
+    </form>
+  </div>
+</section>
+
+<div id="toast"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="supabase-config.js"></script>
+<script>
+(function(){
+  "use strict";
+  const CFG = window.FGROWTH_SUPABASE || {};
+  const $ = s => document.querySelector(s);
+  const show = id => { ["view-auth","view-denied","view-list","view-detail"].forEach(v=>$("#"+v).classList.add("hidden")); $("#"+id).classList.remove("hidden"); window.scrollTo(0,0); };
+  const toast = (m,e)=>{ const t=$("#toast"); t.textContent=m; t.className="show"+(e?" err":""); clearTimeout(t._t); t._t=setTimeout(()=>t.className="",3500); };
+  const esc = s => (s||"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+  const fmtDate = s => new Date(s).toLocaleString("es",{day:"2-digit",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit"});
+  const ST_LABEL = {abierto:"Abierto",en_proceso:"En proceso",resuelto:"Resuelto",cerrado:"Cerrado"};
+  const PR_LABEL = {baja:"Baja",media:"Media",alta:"Alta",urgente:"Urgente"};
+  const cat = c => ({general:"General",campanas:"Campañas",reportes:"Reportes",tracking:"Tracking",creatividades:"Creatividades",facturacion:"Facturación"}[c]||c);
+
+  if(!CFG.url || CFG.url.includes("YOUR-PROJECT")){
+    document.body.innerHTML = '<div style="max-width:620px;margin:80px auto;padding:30px;font-family:Inter,sans-serif;color:#fff">'+
+      '<h1 style="color:#F04E4E">⚙️ Falta configurar Supabase</h1><p style="margin-top:12px;color:#aaa">Edita <code>supabase-config.js</code>.</p></div>';
+    return;
+  }
+  const sb = window.supabase.createClient(CFG.url, CFG.anonKey);
+
+  let currentUser=null, profilesMap={}, allTickets=[], filterStatus="todos", searchTerm="", activeTicket=null;
+
+  // AUTH
+  $("#form-login").addEventListener("submit", async e=>{
+    e.preventDefault(); const btn=e.submitter; btn.disabled=true;
+    const {error} = await sb.auth.signInWithPassword({email:$("#li-email").value.trim(), password:$("#li-pass").value});
+    btn.disabled=false;
+    if(error) toast(/Invalid login/i.test(error.message)?"Correo o contraseña incorrectos.":error.message, true);
+  });
+  $("#btn-logout").addEventListener("click", ()=>sb.auth.signOut());
+  $("#btn-logout2").addEventListener("click", ()=>sb.auth.signOut());
+
+  // Nota: diferir con setTimeout evita el deadlock del lock de auth de supabase-js
+  sb.auth.onAuthStateChange((_e,s)=>{ setTimeout(()=>handleSession(s),0); });
+
+  async function handleSession(session){
+    currentUser = session?session.user:null;
+    if(!currentUser){ $("#who").classList.add("hidden"); show("view-auth"); return; }
+    // verificar rol admin
+    const {data:prof} = await sb.from("profiles").select("role").eq("id",currentUser.id).single();
+    if(!prof || prof.role!=="admin"){ show("view-denied"); $("#who").classList.add("hidden"); return; }
+    $("#who").classList.remove("hidden"); $("#who-email").textContent=currentUser.email;
+    await loadTickets(); show("view-list");
+  }
+
+  // LISTA
+  $("#btn-refresh").addEventListener("click", loadTickets);
+  async function loadTickets(){
+    const list=$("#ticket-list"); list.innerHTML='<div class="empty"><span class="spin"></span></div>';
+    const {data:tk,error} = await sb.from("tickets").select("*").order("created_at",{ascending:false});
+    if(error){ list.innerHTML='<div class="empty">Error al cargar.</div>'; return toast(error.message,true); }
+    allTickets = tk||[];
+    // perfiles de los clientes
+    const ids=[...new Set(allTickets.map(t=>t.user_id))];
+    if(ids.length){
+      const {data:profs}=await sb.from("profiles").select("id,email,full_name,company").in("id",ids);
+      profilesMap={}; (profs||[]).forEach(p=>profilesMap[p.id]=p);
+    }
+    renderStats(); renderList();
+  }
+  function renderStats(){
+    const c={abierto:0,en_proceso:0,resuelto:0,cerrado:0};
+    allTickets.forEach(t=>c[t.status]!==undefined&&c[t.status]++);
+    $("#stats").innerHTML =
+      stat(allTickets.length,"Total")+stat(c.abierto,"Abiertos")+stat(c.en_proceso,"En proceso")+stat(c.resuelto+c.cerrado,"Cerrados");
+  }
+  const stat=(n,l)=>`<div class="stat"><div class="n">${n}</div><div class="l">${l}</div></div>`;
+
+  function renderList(){
+    const list=$("#ticket-list");
+    let rows=allTickets;
+    if(filterStatus!=="todos") rows=rows.filter(t=>t.status===filterStatus);
+    if(searchTerm){
+      const q=searchTerm.toLowerCase();
+      rows=rows.filter(t=>{const p=profilesMap[t.user_id]||{};
+        return (t.subject||"").toLowerCase().includes(q)||String(t.id)===q.replace("#","")||
+          (p.email||"").toLowerCase().includes(q)||(p.full_name||"").toLowerCase().includes(q)||(p.company||"").toLowerCase().includes(q);});
+    }
+    if(!rows.length){ list.innerHTML='<div class="empty">Sin tickets que coincidan.</div>'; return; }
+    list.innerHTML=rows.map(t=>{const p=profilesMap[t.user_id]||{};
+      const who=p.full_name||p.email||"Cliente";
+      const comp=p.company?" · "+esc(p.company):"";
+      return `<div class="ticket" data-id="${t.id}">
+        <div class="spread" style="align-items:flex-start">
+          <h3>#${t.id} · ${esc(t.subject)}</h3>
+          <span class="badge st-${t.status}">${ST_LABEL[t.status]}</span>
+        </div>
+        <div class="meta">
+          <span class="who-mini">${esc(who)}${comp}</span>
+          <span class="pr-${t.priority}">● ${PR_LABEL[t.priority]}</span>
+          <span>${esc(cat(t.category))}</span>
+          <span>${fmtDate(t.created_at)}</span>
+        </div></div>`;}).join("");
+    list.querySelectorAll(".ticket").forEach(el=>el.addEventListener("click",()=>openTicket(el.dataset.id)));
+  }
+
+  document.querySelectorAll("#status-filters .chip").forEach(ch=>ch.addEventListener("click",()=>{
+    document.querySelectorAll("#status-filters .chip").forEach(c=>c.classList.remove("active"));
+    ch.classList.add("active"); filterStatus=ch.dataset.f; renderList();
+  }));
+  $("#search").addEventListener("input",e=>{searchTerm=e.target.value.trim(); renderList();});
+  document.querySelectorAll("[data-back]").forEach(b=>b.addEventListener("click",()=>{ loadTickets(); show("view-list"); }));
+
+  // DETALLE
+  async function openTicket(id){
+    show("view-detail");
+    $("#d-messages").innerHTML='<div class="empty"><span class="spin"></span></div>';
+    const {data:t,error}=await sb.from("tickets").select("*").eq("id",id).single();
+    if(error){ toast(error.message,true); return; }
+    activeTicket=t;
+    const p=profilesMap[t.user_id]||{};
+    const who=p.full_name||p.email||"Cliente";
+    $("#d-subject").textContent=`#${t.id} · ${t.subject}`;
+    $("#d-meta").textContent=`${who}${p.company?" · "+p.company:""}${p.email?" · "+p.email:""}  ·  ${cat(t.category)} · ${PR_LABEL[t.priority]} · ${fmtDate(t.created_at)}`;
+    $("#d-status").className="badge st-"+t.status; $("#d-status").textContent=ST_LABEL[t.status];
+    $("#d-status-select").value=t.status;
+    $("#d-desc").textContent=t.description;
+    const {data:att}=await sb.from("ticket_attachments").select("*").eq("ticket_id",id);
+    const box=$("#d-attach"); box.innerHTML="";
+    if(att&&att.length){ for(const a of att){
+      const {data:signed}=await sb.storage.from("ticket-attachments").createSignedUrl(a.path,3600);
+      const el=document.createElement("a"); el.className="attach"; el.target="_blank"; el.rel="noopener";
+      el.href=signed?signed.signedUrl:"#"; el.innerHTML=`📎 ${esc(a.file_name||"archivo")}`; box.appendChild(el);
+    }}
+    const {data:msgs}=await sb.from("ticket_messages").select("*").eq("ticket_id",id).order("created_at",{ascending:true});
+    renderMessages(msgs||[]);
+  }
+  function renderMessages(msgs){
+    const box=$("#d-messages");
+    if(!msgs.length){ box.innerHTML='<p class="sub" style="margin-top:12px">Sin respuestas todavía.</p>'; return; }
+    box.innerHTML=msgs.map(m=>`<div class="msg ${m.is_staff?'staff':''}">
+      <div class="mhead"><span class="mname">${m.is_staff?'fgrowth (tú)':'Cliente'}</span><span>${fmtDate(m.created_at)}</span></div>
+      <p>${esc(m.body)}</p></div>`).join("");
+  }
+
+  $("#d-status-select").addEventListener("change", async e=>{
+    const st=e.target.value;
+    const {error}=await sb.from("tickets").update({status:st}).eq("id",activeTicket.id);
+    if(error) return toast(error.message,true);
+    activeTicket.status=st;
+    $("#d-status").className="badge st-"+st; $("#d-status").textContent=ST_LABEL[st];
+    const idx=allTickets.findIndex(t=>t.id===activeTicket.id); if(idx>-1) allTickets[idx].status=st;
+    toast("Estado actualizado a “"+ST_LABEL[st]+"”.");
+  });
+
+  $("#form-reply").addEventListener("submit", async e=>{
+    e.preventDefault(); const btn=e.submitter; btn.disabled=true;
+    const {error}=await sb.from("ticket_messages").insert({ticket_id:activeTicket.id,user_id:currentUser.id,body:$("#r-body").value.trim(),is_staff:true});
+    btn.disabled=false;
+    if(error) return toast(error.message,true);
+    $("#r-body").value=""; openTicket(activeTicket.id);
+  });
+})();
+</script>
+</body>
+</html>
