@@ -46,4 +46,18 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://www.fgrowthmedia.com/blog-metricas-de-vanidad.html"/>
     <priority>0.8</priority>
   </url>
+  <url>
+    <loc>https://www.fgrowthmedia.com/blog-caso-chatgpt-ads.html</loc>
+    <lastmod>2026-12-16</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://www.fgrowthmedia.com/blog-caso-chatgpt-ads.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.fgrowthmedia.com/blog-chatgpt-ads-case-study.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.fgrowthmedia.com/blog-caso-chatgpt-ads.html"/>
+  </url>
+  <url>
+    <loc>https://www.fgrowthmedia.com/blog-chatgpt-ads-case-study.html</loc>
+    <lastmod>2026-12-16</lastmod>
+    <xhtml:link rel="alternate" hreflang="es" href="https://www.fgrowthmedia.com/blog-caso-chatgpt-ads.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.fgrowthmedia.com/blog-chatgpt-ads-case-study.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.fgrowthmedia.com/blog-caso-chatgpt-ads.html"/>
+  </url>
 </urlset>
